@@ -1,0 +1,26 @@
+[package]
+name = "ohmyhack-workspace"
+description = "Repository discovery, scanning, and metadata for ohmyhack"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[lib]
+name = "ohmyhack_workspace"
+path = "src/lib.rs"
+
+[dependencies]
+ignore.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true
