@@ -1,0 +1,31 @@
+[package]
+name = "ohmyhack-tui"
+description = "Terminal user interface shell for ohmyhack"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[lib]
+name = "ohmyhack_tui"
+path = "src/lib.rs"
+
+[[bin]]
+name = "ohmyhack-tui"
+path = "src/main.rs"
+
+[dependencies]
+async-trait.workspace = true
+crossterm.workspace = true
+ohmyhack-core.workspace = true
+ohmyhack-policy.workspace = true
+ratatui = { workspace = true, features = ["unstable-rendered-line-info"] }
+serde_json.workspace = true
+tokio.workspace = true
+
+[lints]
+workspace = true

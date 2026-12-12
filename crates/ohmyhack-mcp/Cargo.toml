@@ -1,0 +1,32 @@
+[package]
+name = "ohmyhack-mcp"
+description = "Model Context Protocol client configuration and tool aggregation for ohmyhack"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[lib]
+name = "ohmyhack_mcp"
+path = "src/lib.rs"
+
+[dependencies]
+async-trait.workspace = true
+ohmyhack-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["macros", "rt", "process", "time", "io-util", "sync"] }
+tokio-util = { workspace = true }
+toml.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+tokio = { workspace = true, features = ["macros", "rt"] }
+
+[lints]
+workspace = true

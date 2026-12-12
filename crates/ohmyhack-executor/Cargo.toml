@@ -1,0 +1,29 @@
+[package]
+name = "ohmyhack-executor"
+description = "Controlled filesystem and process execution for ohmyhack"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[lib]
+name = "ohmyhack_executor"
+path = "src/lib.rs"
+
+[dependencies]
+ohmyhack-core.workspace = true
+serde.workspace = true
+tempfile.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros", "rt-multi-thread", "time"] }
+
+[lints]
+workspace = true
