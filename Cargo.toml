@@ -1,0 +1,92 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/ohmyhack-cli",
+    "crates/ohmyhack-core",
+    "crates/ohmyhack-agent",
+    "crates/ohmyhack-provider",
+    "crates/ohmyhack-context",
+    "crates/ohmyhack-tools",
+    "crates/ohmyhack-policy",
+    "crates/ohmyhack-executor",
+    "crates/ohmyhack-workspace",
+    "crates/ohmyhack-session",
+    "crates/ohmyhack-mcp",
+    "crates/ohmyhack-tui",
+    "crates/ohmyhack-engagement",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+authors = ["sudo3rs <sudo3rs@security-life.org>"]
+license = "Apache-2.0"
+repository = "https://github.com/security-life-org/OhMyHack"
+keywords = ["agent", "coding", "security", "llm", "cli"]
+categories = ["command-line-utilities", "development-tools"]
+
+[workspace.dependencies]
+# Internal crates
+ohmyhack-agent = { path = "crates/ohmyhack-agent", version = "0.1.0" }
+ohmyhack-context = { path = "crates/ohmyhack-context", version = "0.1.0" }
+ohmyhack-core = { path = "crates/ohmyhack-core", version = "0.1.0" }
+ohmyhack-engagement = { path = "crates/ohmyhack-engagement", version = "0.1.0" }
+ohmyhack-executor = { path = "crates/ohmyhack-executor", version = "0.1.0" }
+ohmyhack-policy = { path = "crates/ohmyhack-policy", version = "0.1.0" }
+ohmyhack-provider = { path = "crates/ohmyhack-provider", version = "0.1.0" }
+ohmyhack-session = { path = "crates/ohmyhack-session", version = "0.1.0" }
+ohmyhack-tools = { path = "crates/ohmyhack-tools", version = "0.1.0" }
+ohmyhack-tui = { path = "crates/ohmyhack-tui", version = "0.1.0" }
+ohmyhack-workspace = { path = "crates/ohmyhack-workspace", version = "0.1.0" }
+
+# External crates
+async-trait = "0.1"
+clap = { version = "4", features = ["derive", "env", "wrap_help"] }
+crossterm = "0.29"
+futures-core = "0.3"
+hex = "0.4"
+ignore = "0.4"
+ipnet = "2"
+ratatui = "0.30"
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+sqlx = { version = "0.9", default-features = false, features = [
+    "runtime-tokio",
+    "sqlite",
+    "migrate",
+] }
+tempfile = "3"
+thiserror = "2"
+time = { version = "0.3", features = ["serde", "parsing", "formatting"] }
+tokio = { version = "1", features = [
+    "rt-multi-thread",
+    "macros",
+    "process",
+    "time",
+    "io-util",
+    "sync",
+    "signal",
+    "fs",
+] }
+tokio-util = { version = "0.7", features = ["rt"] }
+toml = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+url = "2"
+uuid = { version = "1", features = ["v4", "serde"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "warn"
+unreachable_pub = "warn"
+
+[workspace.lints.clippy]
+all = "warn"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"

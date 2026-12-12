@@ -1,0 +1,26 @@
+ohmyhack
+Copyright 2026 sudo3rs
+
+This product includes software developed as part of the ohmyhack project
+(https://github.com/security-life-org/OhMyHack).
+
+The following external crates are used at runtime. Their licenses are
+declared in their respective packages and Cargo metadata; this NOTICE is a
+convenience summary, not a replacement for those license files.
+
+- clap (MIT OR Apache-2.0)
+- crossterm (MIT)
+- futures-core (MIT OR Apache-2.0)
+- ignore (Unlicense OR MIT)
+- ratatui (MIT)
+- serde / serde_json (MIT OR Apache-2.0)
+- sqlx (MIT OR Apache-2.0) — optional `sqlite` feature
+- tempfile (MIT OR Apache-2.0) — development only
+- thiserror (MIT OR Apache-2.0)
+- tokio / tokio-util (MIT)
+- toml (MIT OR Apache-2.0)
+- tracing / tracing-subscriber (MIT)
+- uuid (Apache-2.0 OR MIT)
+
+Run `cargo tree --format "{p} {l}"` or `cargo deny check licenses` for the
+authoritative, version-pinned license set of a given build.
