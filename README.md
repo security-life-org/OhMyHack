@@ -1,14 +1,12 @@
 # OhMyHack
 
-Bahasa Indonesia · [English](README.en.md)
+![OhMyHack, a Rust terminal application for code review](img/banner.png)
 
-![OhMyHack — terminal untuk code review berbasis Rust dengan policy dan approval](img/banner.png)
+OhMyHack helps you review source code from the terminal. You can search for files locally, inspect a prompt before sending it to a model, or run an agent that can request tools. **To review a single file, start with a preview.** It needs no API key and makes no provider request.
 
-OhMyHack membantu operator meninjau source code dari terminal. Anda bisa mencari file secara lokal, meninjau persis apa yang akan dikirim ke model, atau menjalankan agent yang dapat meminta akses tool. **Untuk review satu file, mulai dengan preview:** mode ini tidak memerlukan API key dan tidak menghubungi provider.
+## Install from source
 
-## Instalasi dari source
-
-Siapkan Git, Rust stable dan linker C. Linux adalah platform utama. Dari terminal:
+You need Git, stable Rust, and a C linker. Linux is the primary platform.
 
 ```bash
 git clone https://github.com/security-life-org/OhMyHack
@@ -17,31 +15,33 @@ cargo install --locked --path crates/ohmyhack-cli
 ohmyhack --version
 ```
 
-Untuk menyimpan session agent antarproses, tambahkan `--features sqlite` pada perintah instalasi. Tanpa fitur itu, session store berada di memori. Lihat [panduan instalasi](docs/install.md) untuk build lokal, pembaruan, dan uninstall.
+Add `--features sqlite` to the install command to keep agent sessions between runs. The default build keeps sessions in memory.
 
-## Review pertama
+## Preview your first review
 
-Dari root checkout, jalankan:
+From the repository root:
 
 ```bash
 ohmyhack init
 ohmyhack doctor
 ohmyhack search README
-ohmyhack run --live --preview --file README.md "Ringkas petunjuk instalasi dan sebutkan prasyaratnya."
+ohmyhack run --live --preview --file README.md "Summarize the installation steps and list their prerequisites."
 ```
 
-Hasil terakhir menampilkan provider, model, dan prompt yang memuat lampiran. **Tidak ada yang dikirim.** Untuk meninjau dan mengirim dalam satu proses, ikuti [panduan penggunaan](docs/usage.md). `run` tanpa `--live` berbeda: ia menjalankan agent loop dan dapat mengeksekusi tool. Jalankan hanya pada workspace tepercaya; proses anak berjalan dengan hak pengguna Anda.
+The last command prints the provider, model, and prompt, including the selected file. **Nothing is sent.** To review and send the same snapshot, configure a trusted provider, enable `security.allow_provider_requests`, and replace `--preview` with `--confirm`. Only typing `yes` in the terminal sends it.
 
-## Dokumentasi
+`run` without `--live` starts the agent loop. The model can receive workspace context and request tools. Use a trusted workspace: child processes run with your OS permissions, and tool approval does not provide a kernel sandbox.
 
-| Kebutuhan | Panduan |
+## Documentation
+
+| Topic | Where to look |
 | --- | --- |
-| Instal, verifikasi, atau hapus binary | [Instalasi](docs/install.md) |
-| Pilih mode, atur provider, dan tinjau lampiran | [Cara menggunakan](docs/usage.md) · [Konfigurasi](docs/configuration.md) · [Contoh provider](examples/providers/README.md) |
-| Cari perintah atau flag | [Referensi CLI](docs/cli-reference.md) · `ohmyhack --help` |
-| Cek fitur alpha dan batas integrasi | [Status](docs/status.md) · [Roadmap](docs/plan.md) · [Changelog](CHANGELOG.md) |
-| Pahami risiko atau laporkan kerentanan | [Model ancaman](docs/security.md) · [Security policy](SECURITY.md) |
-| Berkontribusi | [Contributing](CONTRIBUTING.md) · [Code of Conduct](CODE_OF_CONDUCT.md) · [Pengujian](docs/testing.md) |
-| Pelajari implementasi | [Indeks dokumentasi dan ADR](docs/README.md) |
+| Install, update, or uninstall | [Installation](docs/install.md) |
+| Choose a mode or configure a provider | [Usage](docs/usage.md) · [Configuration](docs/configuration.md) · [Provider examples](examples/providers/README.md) |
+| Look up a command | [CLI reference](docs/cli-reference.md) · `ohmyhack --help` |
+| Check alpha features and limitations | [Status](docs/status.md) · [Roadmap](docs/plan.md) · [Changelog](CHANGELOG.md) |
+| Understand risks or report a vulnerability privately | [Threat model](docs/security.md) · [Security policy](SECURITY.md) |
+| Contribute | [Contributing](CONTRIBUTING.md) · [Code of Conduct](CODE_OF_CONDUCT.md) · [Testing](docs/testing.md) |
+| Explore the implementation | [Documentation and architecture decisions](docs/README.md) |
 
-[Repositori resmi](https://github.com/security-life-org/OhMyHack) · [Lisensi Apache-2.0](LICENSE) · [Atribusi](NOTICE)
+[Official repository](https://github.com/security-life-org/OhMyHack) · [Apache-2.0 license](LICENSE) · [Attribution](NOTICE)

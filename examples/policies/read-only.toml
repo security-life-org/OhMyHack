@@ -1,0 +1,11 @@
+# Read-only workspace policy.
+# Use for audits and code review.
+
+[security]
+default_policy = "read_only"
+workspace_only = true
+allow_network = false
+allow_external_filesystem = false
+require_approval_for_writes = true
+require_approval_for_shell = true
+require_approval_for_tests = true

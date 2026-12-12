@@ -4,40 +4,16 @@
 
 ## Context
 
-Model dapat menghasilkan tool call apa pun, termasuk yang berbahaya. Jika setiap tool
-mengimplementasikan pengecekan izinnya sendiri, akan ada banyak jalur dan mudah lupa. Jika policy
-bergantung pada model atau heuristik, keputusan tidak dapat diaudit.
+Model output is untrusted. A proposed action cannot authorize itself, and enforcement should not depend on which provider produced it.
 
 ## Decision
 
-`ohmyhack-policy` adalah engine murni:
-
-```text
-evaluate(SecurityConfig, PolicyAction, filesystem metadata) -> PolicyDecision
-```
-
-- Tidak ada I/O selain metadata filesystem untuk containment.
-- Tidak ada async, tidak ada panggilan model.
-- Urutan evaluasi tetap: validasi target → sensitive path → normalisasi/containment → mode →
-  matriks kategori → approval.
-- Tool tidak pernah memanggil policy; agent mengevaluasi sebelum eksekusi.
-- `ToolRegistry` tidak membaca `PermissionKind` untuk otorisasi.
+Evaluate typed `PolicyAction` values against security configuration in `ohmyhack-policy`. Include the relevant workspace and path information in evaluation. The engine makes a decision; the runtime handles any approval requirement and prevents denied calls from reaching execution. The tool registry validates and dispatches calls but does not confer permission.
 
 ## Consequences
 
-**Positif**
-
-- Keputusan dapat diuji sebagai fungsi murni.
-- Satu tempat untuk audit dan perubahan kebijakan.
-- Tool tidak dapat menjadi bypass.
-
-**Negatif**
-
-- Agent harus memetakan setiap `ToolCall` ke `PolicyAction` dengan benar.
-- Policy tidak mengetahui detail semantik tool; ia bekerja pada kategori dan path.
-- Perubahan matrix memengaruhi UX secara global.
+Policy tests do not need a model. The runtime must accurately map tool behavior to actions; adding a tool requires reviewing that mapping. See [Design](../design.md) and [Security](../security.md).
 
 ## Alternatives
 
-- Policy di dalam setiap tool: fleksibel, tetapi tidak konsisten dan sulit diaudit.
-- Policy di provider adapter: salah tempat; adapter tidak boleh memutuskan eksekusi.
+Per-tool policy would duplicate rules, while model-based authorization would make enforcement depend on untrusted output.

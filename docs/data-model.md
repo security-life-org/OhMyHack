@@ -1,178 +1,33 @@
 # Data model
 
-Tipe domain, identifier, skema session, dan audit event. Sumber kebenaran ada di
-`crates/ohmyhack-core` dan `crates/ohmyhack-session`.
+## Identifiers
 
-## 1. Identifier
+The [core ID module](../crates/ohmyhack-core/src/id.rs) defines distinct types for sessions, messages, tool executions, approvals and audit events. A provider's tool-call ID correlates a proposed call with its result in the conversation; it is not the stored tool-execution ID.
 
-Semua ID adalah newtype string dengan prefix tetap, dibuat oleh macro `define_id!` di
-`core/src/id.rs`. Tujuannya: tidak bisa tertukar secara tipe, mudah dibaca di log, dan stabil di
-SQLite.
+## Conversation and tools
 
-| Tipe | Prefix | Contoh | Dipakai oleh |
-| --- | --- | --- | --- |
-| `SessionId` | `ses` | `ses-2264cd5b-...` | session, audit, CLI |
-| `MessageId` | `msg` | `msg-...` | `MessageRecord` |
-| `ToolCallId` | `tc` | `tc-...` | `ToolCall`, `ContentBlock::ToolResult` |
-| `ToolExecutionId` | `exec` | `exec-...` | `ToolExecutionRecord` |
-| `ApprovalId` | `apr` | `apr-...` | `ApprovalRecord` |
-| `AuditEventId` | `evt` | `evt-...` | `AuditEvent` |
+[`Message`](../crates/ohmyhack-core/src/message.rs) has a `MessageRole` (`system`, `user`, `assistant` or `tool`) and ordered `ContentBlock` values. Provider adapters translate between these shared types and their wire formats. Do not assume every block is plain text.
 
-Setiap ID mendukung `new()` (generate), `from(&str)` untuk fixture/test, `as_str()`, `Display`,
-`Serialize`/`Deserialize` sebagai string, dan validasi prefix saat deserialisasi dari record store.
+[`ToolDefinition`](../crates/ohmyhack-core/src/tool.rs) describes the tool name, description, input schema and runtime metadata. `ToolCall` is a proposal with arguments, not authority to execute. `ToolOutput` represents a tool result. See [Tool development](tool-development.md).
 
-## 2. Conversation
+## Agent and persistence
 
-```text
-Message
-├── role: MessageRole   { system, user, assistant, tool }
-└── content: Vec<ContentBlock>
-    ├── Text { text }
-    ├── Json { value }
-    ├── ToolUse { call: ToolCall }
-    └── ToolResult { tool_call_id, content, is_error }
-```
+`AgentRequest` carries a session ID, prompt and workspace. `AgentResult` contains the session ID, status, optional final message, iteration and tool-call counts, and token usage. `AgentLimits` bounds iterations, calls and elapsed execution time. See the [agent types](../crates/ohmyhack-core/src/agent.rs).
 
-- `Message::system/user/assistant` membuat pesan teks.
-- `Message::tool_result(...)` membuat role `tool` dengan satu block hasil tool.
-- `Message::text()` menggabungkan semua block yang punya representasi teks.
-- Tidak ada `Eq` pada `Message` karena `serde_json::Value`; gunakan `PartialEq`.
+| Record | Purpose |
+| --- | --- |
+| `SessionRecord` | Workspace, provider/model, lifecycle status and timestamps |
+| `MessageRecord` | Session ID, role, serialized content, sequence and timestamp |
+| `ToolExecutionRecord` | Tool name, input and optional output, execution status and optional exit code or duration |
+| `ApprovalRecord` | Session, tool, decision and optional reason |
+| `AuditEvent` | Event kind, optional session ID, JSON payload and timestamp |
 
-`ToolCall`:
+The [session models](../crates/ohmyhack-session/src/models.rs) and [audit types](../crates/ohmyhack-core/src/audit.rs) define the exact fields. Audit payloads and stored messages can contain sensitive data; do not assume they are safe to share.
 
-```text
-ToolCall { id: ToolCallId, name: String, arguments: Value }
-```
+## SQLite schema
 
-`arguments` **tidak divalidasi** saat konstruksi; registry yang memvalidasi terhadap
-`ToolDefinition::input_schema` sebelum eksekusi.
+The [initial migration](../crates/ohmyhack-session/migrations/0001_init.sql) defines `sessions`, `messages`, `tool_executions`, `approvals` and `audit_events`. The unique index on `(session_id, sequence)` keeps message positions distinct within a session. The runtime uses `SessionStore` rather than issuing SQL directly. SQLite is optional; see [ADR 0004](adr/0004-session-store-optional-sqlite.md).
 
-`ToolOutput`:
+## CLI JSON
 
-```text
-ToolOutput { content: Vec<ContentBlock>, metadata: Value }
-```
-
-Metadata dipakai untuk informasi terstruktur (jumlah baris, `truncated`, path absolut yang sudah
-dinormalisasi) dan tidak dikirim sebagai instruksi ke model.
-
-## 3. Tool definition
-
-```text
-ToolDefinition {
-    name, description, input_schema: Value,
-    category: ToolCategory,
-    permissions: Vec<PermissionKind>,
-    timeout_ms: Option<u64>,
-    max_output_bytes: Option<usize>,
-}
-```
-
-`PermissionKind`: `read_filesystem`, `write_filesystem`, `delete_filesystem`, `execute_process`,
-`network`, `git_write`, `mcp`.
-
-Penting: permission adalah **deklarasi** yang dipakai policy/UI. Tool tidak pernah memberi dirinya
-izin; `ToolRegistry` tidak membaca field ini untuk mengotorisasi apa pun.
-
-## 4. Agent
-
-```text
-AgentRequest { session_id, prompt, workspace: PathBuf }
-AgentLimits  { max_iterations, max_tool_calls, max_execution_seconds }
-AgentResult  { status, final_text, usage, iterations, tool_calls, error }
-AgentStatus  { idle, running, waiting_for_approval, completed, failed, cancelled }
-TokenUsage   { input_tokens, output_tokens }  // total() saturating
-```
-
-`AgentStatus` adalah status **session** (persisten). Ini berbeda dari `Phase` internal state machine
-(`Idle`, `Preparing`, `AwaitingModel`, `ExecutingTools`, `AwaitingApproval`, `Completed`, `Failed`,
-`Cancelled`) yang tidak dipersistenkan.
-
-## 5. Session records
-
-`SessionRecord`:
-
-| Field | Tipe | Catatan |
-| --- | --- | --- |
-| `id` | `SessionId` | primary key |
-| `title` | `Option<String>` | belum diisi otomatis |
-| `workspace_path` | `PathBuf` | canonical; session tidak boleh dipakai lintas workspace |
-| `provider` | `String` | id provider saat session dibuat |
-| `model` | `String` | model saat session dibuat |
-| `created_at` | `i64` | epoch millis |
-| `updated_at` | `i64` | epoch millis |
-| `status` | `AgentStatus` | lifecycle |
-
-`MessageRecord`: `id`, `session_id`, `role`, `content` (string), `sequence` (monoton per session),
-`created_at`. Constraint unik `(session_id, sequence)`.
-
-`ToolExecutionRecord`: `id`, `session_id`, `tool_name`, `input_json`, `output_json`,
-`status` (`requested|running|succeeded|failed|cancelled|denied`), `error`, `started_at`,
-`completed_at`.
-
-`ApprovalRecord`: `id`, `session_id`, `tool_call_id`, `tool_name`, `decision`
-(`allow|deny`), `reason`, `created_at`.
-
-## 6. Audit
-
-```text
-AuditEvent {
-    id: AuditEventId,
-    session_id: SessionId,
-    kind: AuditEventKind,
-    payload: Value,
-    created_at: i64,
-}
-```
-
-`AuditEventKind`: `session_started`, `session_ended`, `context_built`, `context_compacted`,
-`model_requested`, `model_responded`, `tool_requested`, `policy_evaluated`, `approval_requested`,
-`approval_granted`, `approval_denied`, `tool_started`, `tool_completed`, `tool_failed`,
-`process_executed`, `file_written`, `error`.
-
-Aturan payload:
-
-1. Tidak boleh berisi API key, token, cookie, atau isi file sensitif.
-2. Path dicatat relatif terhadap workspace bila memungkinkan.
-3. Alasan keputusan policy disertakan agar audit dapat direkonstruksi.
-4. Payload adalah JSON object; jangan menyimpan string mentah tanpa struktur.
-
-## 7. SQLite schema
-
-File: `crates/ohmyhack-session/migrations/0001_init.sql`. Tabel: `sessions`, `messages`,
-`tool_executions`, `approvals`, `audit_events`. Runtime menerapkan skema secara idempotent dari
-`schema::SCHEMA`; file migrasi adalah referensi dan alat inspeksi manual.
-
-Foreign key `ON DELETE CASCADE` dari semua tabel anak ke `sessions`. `PRAGMA foreign_keys = ON`
-diaktifkan per koneksi.
-
-Invariant yang diuji:
-
-- message sequence unik dan monoton,
-- audit event hanya untuk session yang ada,
-- status terminal tidak kembali ke running,
-- list session terurut `updated_at DESC`.
-
-## 8. JSON output CLI
-
-`--json` menggunakan JSON untuk keluaran terstruktur dan error CLI. `run` menulis satu object
-JSON hasil run ke stdout (`session`, `status`, `iterations`, `tool_calls`, `usage`,
-`final_message`). Contoh ringkasan persiapan:
-
-```json
-{
-  "session": "ses-...",
-  "workspace": "/path/to/project",
-  "provider": "anthropic",
-  "model": "claude-sonnet",
-  "files_scanned": 42,
-  "scan_truncated": false,
-  "estimated_tokens": 1234,
-  "context_messages": 3,
-  "dropped_messages": 0,
-  "phase": "awaiting_model",
-  "sessions_persist": false
-}
-```
-
-Field bisa bertambah antar versi minor; field yang ada tidak di-rename tanpa major version.
+CLI responses are command-specific. Do not use database rows or provider wire types as a substitute for the CLI output contract. See the [CLI reference](cli-reference.md) and the [output module](../crates/ohmyhack-cli/src/output.rs).

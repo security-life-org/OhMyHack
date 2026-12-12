@@ -1,0 +1,16 @@
+# Reduced prompting with workspace and sensitive-path protections still in place.
+# Prefer the interactive policy for routine use.
+
+[security]
+default_policy = "auto_approve"
+workspace_only = true
+allow_network = false
+allow_external_filesystem = false
+require_approval_for_writes = false
+require_approval_for_shell = false
+require_approval_for_tests = false
+
+[execution]
+default_timeout = 60
+max_output_bytes = 524288
+max_concurrent_processes = 2

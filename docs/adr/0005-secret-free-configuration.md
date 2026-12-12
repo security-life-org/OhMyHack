@@ -4,35 +4,16 @@
 
 ## Context
 
-Menyimpan API key di file config adalah kebiasaan umum, tetapi menghasilkan risiko: file ter-commit,
-backup, atau terbaca proses lain. Menyimpan key di keyring menambah dependensi platform dan
-kompleksitas.
+API key values in configuration files can leak through backups, diagnostics and commits. Platform-specific credential stores add integration work.
 
 ## Decision
 
-- Config hanya menyimpan **nama** environment variable (`api_key_env`), bukan nilainya.
-- Nilai dibaca saat runtime dari environment.
-- `doctor`, `provider list`, `provider show`, dan error hanya melaporkan present/missing.
-- `Debug` untuk provider hanya memuat `api_key_present: bool`.
-- File config ditulis dengan permission `0600` di Unix.
-- Template `init` menjelaskan cara export key.
+Configure the environment-variable name in `api_key_env`, not the API key value. Resolve the value at runtime. Diagnostics may show whether the key is present, but must not display it. Child process environments must remain restricted rather than inheriting credentials implicitly.
 
 ## Consequences
 
-**Positif**
-
-- Config aman untuk di-share dan di-commit (kecuali path).
-- Tidak ada secret di session store atau audit.
-- Sederhana dan portable.
-
-**Negatif**
-
-- Pengguna harus mengelola environment sendiri.
-- Proses anak hanya menerima key jika ada di allowlist (saat ini tidak).
-- Belum ada integrasi keyring; dapat ditambahkan sebagai fitur opsional tanpa mengubah config.
+Users must provision the environment separately. This keeps key values out of the configuration contract, but does not make all configuration, logs or process environments safe to share. See [Configuration](../configuration.md).
 
 ## Alternatives
 
-- Plaintext di config: ditolak.
-- Keyring: lebih aman untuk desktop, tetapi menambah dependensi dan belum diperlukan di Phase 0.
-- File `.env` otomatis: berisiko dan ambigu; pengguna dapat mengelola sendiri.
+Inline values are convenient but expose secrets in files. A platform credential store could be considered later without making plaintext values part of the configuration contract.

@@ -1,0 +1,20 @@
+# vLLM or another OpenAI-compatible server.
+# Set base_url to your trusted endpoint and use HTTPS for remote hosts.
+
+[general]
+default_provider = "vllm"
+default_model = "qwen2.5-coder-32b-instruct"
+
+[security]
+default_policy = "interactive"
+allow_network = false
+
+[providers.vllm]
+kind = "openai_compatible"
+enabled = true
+base_url = "http://127.0.0.1:8000/v1"
+api_key_env = "VLLM_API_KEY"
+default_model = "qwen2.5-coder-32b-instruct"
+
+[storage]
+backend = "memory"

@@ -4,38 +4,16 @@
 
 ## Context
 
-Scaffold sering kali mengembalikan nilai dummy agar kompilasi atau UI terlihat berhasil. Untuk
-harness yang menjalankan perintah dan menulis file, sukses palsu berbahaya: pengguna dapat mengira
-perubahan sudah dilakukan.
+An interface may be available before its implementation. Placeholder success can lead users and scripts to act on results that were never produced.
 
 ## Decision
 
-Setiap fitur yang belum diimplementasikan mengembalikan error bertipe dan exit code khusus:
-
-- `ProviderError::NotImplemented`
-- `ToolError::NotImplemented`
-- `McpError::NotImplemented`
-- `AgentError::NotImplemented`
-- CLI exit code `5`
-
-Tidak ada fallback diam-diam, tidak ada respons model palsu, tidak ada "success" untuk operasi yang
-tidak terjadi. UI menampilkan status scaffold secara eksplisit.
+Return an explicit typed error for unsupported operations. Use the component's `NotImplemented` error where defined; the CLI reserves exit status `5` for not-implemented failures. Do not silently substitute mock data, a no-op, or a backend with broader permissions.
 
 ## Consequences
 
-**Positif**
-
-- Perilaku jujur dan dapat diprediksi.
-- Test dapat membedakan "belum ada" dari "gagal".
-- Pengguna tidak mengambil keputusan berdasarkan hasil palsu.
-
-**Negatif**
-
-- Demo end-to-end belum bisa dilakukan sampai Phase 1.
-- Beberapa perintah terlihat "belum berguna" meskipun plumbing-nya sudah nyata.
-- Perlu disiplin agar scaffold tidak berubah menjadi implementasi setengah jadi tanpa test.
+Tests can distinguish an unavailable operation from a successful one. A catalog entry may describe an unavailable capability, so documentation and diagnostics must make availability clear. See [current status](../status.md).
 
 ## Alternatives
 
-- Dummy response: berbahaya dan menyesatkan.
-- Menyembunyikan fitur yang belum ada: pengguna tidak tahu rencana dan status.
+Returning placeholder success misrepresents state. Hiding all incomplete features leaves users with no indication that a recognizable capability is planned or unavailable.

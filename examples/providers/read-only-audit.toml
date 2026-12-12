@@ -1,0 +1,36 @@
+# Restrictive configuration for read-only audits.
+
+[general]
+default_provider = "anthropic"
+default_model = "claude-sonnet"
+max_iterations = 10
+
+[agent]
+max_tool_calls = 20
+max_execution_seconds = 300
+context_budget = 32000
+
+[security]
+default_policy = "read_only"
+workspace_only = true
+allow_network = false
+allow_external_filesystem = false
+require_approval_for_writes = true
+require_approval_for_shell = true
+require_approval_for_tests = true
+
+[execution]
+default_timeout = 30
+max_output_bytes = 262144
+max_concurrent_processes = 2
+
+[providers.anthropic]
+kind = "anthropic"
+enabled = true
+base_url = "https://api.anthropic.com"
+api_key_env = "ANTHROPIC_API_KEY"
+default_model = "claude-sonnet"
+
+[storage]
+backend = "sqlite"
+path = "~/.local/share/ohmyhack/audit.db"

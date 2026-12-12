@@ -1,0 +1,16 @@
+name = "read_file"
+description = "Read a UTF-8 file inside the workspace."
+category = "filesystem"
+permissions = ["read_filesystem"]
+timeout_ms = 10000
+input_schema = """
+{
+  "type": "object",
+  "properties": {
+    "path": { "type": "string", "description": "Workspace-relative path" },
+    "max_bytes": { "type": "integer", "minimum": 1 }
+  },
+  "required": ["path"],
+  "additionalProperties": false
+}
+"""

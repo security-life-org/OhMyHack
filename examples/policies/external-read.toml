@@ -1,0 +1,11 @@
+# External paths require both policy flags and still require approval.
+# Executor checks continue to apply.
+
+[security]
+default_policy = "interactive"
+workspace_only = false
+allow_network = false
+allow_external_filesystem = true
+require_approval_for_writes = true
+require_approval_for_shell = true
+require_approval_for_tests = true

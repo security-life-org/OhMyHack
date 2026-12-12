@@ -1,0 +1,36 @@
+# Local Ollama endpoint; no API key required by default.
+
+[general]
+default_provider = "ollama"
+default_model = "qwen3-coder"
+interface = "tui"
+max_iterations = 20
+
+[agent]
+max_tool_calls = 50
+max_execution_seconds = 600
+context_budget = 32000
+
+[security]
+default_policy = "interactive"
+workspace_only = true
+allow_network = false
+allow_external_filesystem = false
+require_approval_for_writes = true
+require_approval_for_shell = true
+require_approval_for_tests = true
+
+[execution]
+default_timeout = 60
+max_output_bytes = 524288
+max_concurrent_processes = 2
+
+[providers.ollama]
+kind = "ollama"
+enabled = true
+base_url = "http://127.0.0.1:11434"
+default_model = "qwen3-coder"
+
+[storage]
+backend = "sqlite"
+path = "~/.local/share/ohmyhack/ohmyhack.db"

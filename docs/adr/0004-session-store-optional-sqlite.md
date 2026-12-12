@@ -4,35 +4,16 @@
 
 ## Context
 
-Session persistence dibutuhkan untuk resume, audit, dan debugging. SQLite menambah dependensi besar
-(`sqlx`, runtime async, build time). Banyak penggunaan awal (test, smoke run, CI) tidak membutuhkan
-persistensi.
+Ephemeral runs do not need a database; users who need history across launches need durable storage.
 
 ## Decision
 
-- `SessionStore` adalah trait async.
-- `InMemoryStore` selalu tersedia dan menjadi default build.
-- `SqliteSessionStore` berada di balik feature `sqlite` pada `ohmyhack-session`.
-- `ohmyhack-cli` meneruskan feature `sqlite` (default off).
-- Tanpa feature tersebut, perintah session memakai store kosong dan **memberi tahu pengguna** bahwa
-  session tidak persisten.
-- Kedua backend memiliki invariant yang sama dan diuji terpisah.
+Use `SessionStore` as the storage interface. `InMemoryStore` is available by default. `SqliteSessionStore` is gated by the `ohmyhack-session` crate's `sqlite` feature, exposed by the CLI's `sqlite` feature. In-memory records are lost when the process exits. SQLite schema changes use migrations.
 
 ## Consequences
 
-**Positif**
-
-- Build default cepat dan dependensi minimal.
-- Test tidak membutuhkan file database.
-- Pengguna yang membutuhkan persistensi dapat mengaktifkan feature secara eksplisit.
-
-**Negatif**
-
-- Dua implementasi harus dijaga konsisten.
-- Perilaku CLI berbeda tergantung feature; harus dijelaskan di output dan dokumentasi.
-- CI harus menguji kedua konfigurasi.
+Default builds avoid the optional SQLite dependency, but both stores must obey shared contracts. CI exercises both default and all-feature builds. See the [data model](../data-model.md) and [testing guide](../testing.md).
 
 ## Alternatives
 
-- SQLite selalu aktif: sederhana, tetapi menambah biaya build untuk semua pengguna.
-- Hanya in-memory: tidak ada resume, audit hilang saat proses berhenti.
+Always requiring SQLite would add a dependency for ephemeral runs. Supporting only memory would rule out durable session history.

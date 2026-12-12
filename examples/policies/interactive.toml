@@ -1,0 +1,16 @@
+# Interactive (default): writes, shell commands, and tests require approval.
+# Filesystem access stays within the workspace.
+
+[security]
+default_policy = "interactive"
+workspace_only = true
+allow_network = false
+allow_external_filesystem = false
+require_approval_for_writes = true
+require_approval_for_shell = true
+require_approval_for_tests = true
+
+[execution]
+default_timeout = 120
+max_output_bytes = 1048576
+max_concurrent_processes = 4

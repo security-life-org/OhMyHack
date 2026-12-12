@@ -1,0 +1,22 @@
+# Anthropic with its standard endpoint.
+# Supply the API key through the environment, not this file.
+
+[general]
+default_provider = "anthropic"
+default_model = "claude-sonnet"
+
+[agent]
+context_budget = 64000
+
+[security]
+default_policy = "interactive"
+workspace_only = true
+allow_network = false
+allow_external_filesystem = false
+
+[providers.anthropic]
+kind = "anthropic"
+enabled = true
+base_url = "https://api.anthropic.com"
+api_key_env = "ANTHROPIC_API_KEY"
+default_model = "claude-sonnet"

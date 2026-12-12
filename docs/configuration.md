@@ -1,213 +1,102 @@
 # Configuration
 
-## Izin request provider
+## Provider requests
 
-Request model diblokir secara default, termasuk ke Ollama lokal. Untuk mengaktifkan `run --live`, prompt chat, tes koneksi wizard, dan `workflow run --confirm`, tambahkan `allow_provider_requests = true` di bagian `[security]` yang sudah ada, lalu buka ulang chat. `workflow run --preview` tetap offline. Gunakan hanya provider tepercaya. `allow_network` tetap mengatur policy jaringan untuk tool, bukan request provider; keduanya independen. Pemilihan provider dan panduan setup tetap bisa dibuka tanpa mengirim request.
+Model requests are disabled by default, including requests to local providers. Set `allow_provider_requests = true` under `[security]` only for a trusted provider. This is separate from `allow_network`, which controls tool policy. Review the destination and content with `run --live --preview` before sending workspace data.
 
-## Migrasi dari ohmycode
+## Migration from ohmycode
 
-Binary baru bernama `ohmyhack`. Jika menggunakan `OHMYCODE_CONFIG`, `OHMYCODE_DATA_DIR`, atau `OHMYCODE_REDUCED_MOTION`, ganti prefix-nya menjadi `OHMYHACK_`. Environment variable API key provider tetap sama.
+The new binary is `ohmyhack`. Rename `OHMYCODE_CONFIG`, `OHMYCODE_DATA_DIR`, and `OHMYCODE_REDUCED_MOTION` to their `OHMYHACK_` equivalents. Provider credential variables are unchanged.
 
-Config dan database lama tidak dipindahkan otomatis. Gunakan `ohmyhack --config /path/ke/config-lama.toml` untuk tetap memakai konfigurasi lama, atau salin config ke `~/.config/ohmyhack/config.toml` (sesuaikan jika memakai XDG). Untuk mempertahankan sesi SQLite, arahkan `[storage].path` ke database lama sebelum menjalankan build dengan fitur `sqlite`. Jangan menyalin file database saja ketika masih ada koneksi aktif atau WAL.
+Existing files are not migrated automatically. Use `--config /path/to/old-config.toml` or move the configuration to the new standard location. To keep existing sessions, point `[storage].path` at the old database before using a build with SQLite support. Shut down writers before moving the database; use a SQLite backup rather than copying a live database file.
 
-Konfigurasi `ohmyhack` adalah TOML, diedit manusia, dan **tidak berisi secret**. API key selalu
-dirujuk melalui nama environment variable.
+## File resolution
 
-## 1. Lokasi file
+1. `--config <PATH>`
+2. `OHMYHACK_CONFIG`
+3. `$XDG_CONFIG_HOME/ohmyhack/config.toml`
+4. `~/.config/ohmyhack/config.toml` (or `.ohmyhack/config.toml` if no home directory is available)
 
-Urutan resolusi:
+A missing explicit file is an error; a missing default file uses built-in defaults. `ohmyhack config path` reports the resolved path and whether it exists.
 
-1. `--config <PATH>` (eksplisit; file hilang = error),
-2. `OHMYHACK_CONFIG` (path lengkap),
-3. `$XDG_CONFIG_HOME/ohmyhack/config.toml`,
-4. `~/.config/ohmyhack/config.toml`.
-
-Jika tidak ada file dan tidak ada path eksplisit, built-in default dipakai. `ohmyhack config path`
-menampilkan path yang dipakai dan apakah file-nya ada.
-
-File yang ditulis oleh `ohmyhack init` mendapat permission `0600` di Unix.
-
-## 2. Environment variables
-
-| Variable | Fungsi |
+| Environment variable | Purpose |
 | --- | --- |
-| `OHMYHACK_CONFIG` | override path config |
-| `OHMYHACK_DATA_DIR` | override lokasi database |
-| `XDG_CONFIG_HOME` | basis path config |
-| `XDG_DATA_HOME` | basis path data |
-| `ANTHROPIC_API_KEY` | kredensial Anthropic |
-| `OPENAI_API_KEY` | kredensial OpenAI |
-| `GEMINI_API_KEY` | kredensial Google |
-| `RUST_LOG` | filter `tracing` (mis. `ohmyhack=debug`) |
+| `OHMYHACK_CONFIG` | Configuration file path |
+| `OHMYHACK_DATA_DIR` | Directory for the default database |
+| `XDG_CONFIG_HOME` | Base directory for default configuration |
+| `XDG_DATA_HOME` | Base directory for default data |
+| `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY` | Default cloud provider credentials |
+| `RUST_LOG` | Tracing filter, such as `ohmyhack=debug` |
 
-Provider lokal (`ollama`, `vllm`, `openai_compatible`) tidak membutuhkan API key. Nilai key tidak
-pernah ditulis ke config, session, atau output `doctor`; hanya status present/missing.
+## Schema and defaults
 
-## 3. Skema lengkap
-
-`deny_unknown_fields` aktif di semua section: typo menghasilkan error parse, bukan diabaikan.
+Unknown fields are rejected. Omitted fields use defaults unless otherwise noted.
 
 ### `[general]`
 
-| Field | Tipe | Default | Catatan |
-| --- | --- | --- | --- |
-| `default_provider` | string | `"anthropic"` | harus ada di `[providers.*]` dan enabled |
-| `default_model` | string | `"claude-sonnet"` | model default bila provider tidak menentukan |
-| `interface` | `"cli"` \| `"tui"` | `"tui"` | preferensi antarmuka |
-| `max_iterations` | integer | `30` | > 0; > 500 menghasilkan warning |
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `default_provider` | `"anthropic"` | Provider entry name |
+| `default_model` | `"claude-sonnet"` | General model default |
+| `interface` | `"tui"` | Preferred interface (`cli` or `tui`) |
+| `max_iterations` | `30` | Agent iteration limit |
 
 ### `[agent]`
 
-| Field | Tipe | Default | Catatan |
-| --- | --- | --- | --- |
-| `max_tool_calls` | integer | `100` | > 0 |
-| `max_execution_seconds` | integer | `1800` | > 0 |
-| `context_budget` | integer | `64000` | token; minimum 1024; > 4M warning |
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `max_tool_calls` | `100` | Maximum tool calls |
+| `max_execution_seconds` | `1800` | Run time limit in seconds |
+| `context_budget` | `64000` | Context budget in tokens (minimum 1024) |
 
 ### `[security]`
 
-| Field | Tipe | Default | Catatan |
-| --- | --- | --- | --- |
-| `default_policy` | `"read_only"` \| `"interactive"` \| `"auto_approve"` | `"interactive"` | `auto_approve` menghasilkan warning |
-| `workspace_only` | bool | `true` | `false` menghasilkan warning |
-| `allow_network` | bool | `false` | `true` menghasilkan warning |
-| `allow_external_filesystem` | bool | `false` | `true` menghasilkan warning |
-| `require_approval_for_writes` | bool | `true` | `false` menghasilkan warning |
-| `require_approval_for_shell` | bool | `true` | `false` menghasilkan warning |
-| `require_approval_for_tests` | bool | `true` | |
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `default_policy` | `"interactive"` | `read_only`, `interactive`, or `auto_approve` |
+| `workspace_only` | `true` | Restrict filesystem access to the workspace |
+| `allow_network` | `false` | Permit network access under tool policy; not an OS network sandbox |
+| `allow_provider_requests` | `false` | Permit requests to configured model providers |
+| `allow_external_filesystem` | `false` | Permit policy to consider external paths |
+| `require_approval_for_writes` | `true` | Require approval for writes |
+| `require_approval_for_shell` | `true` | Require approval for shell commands |
+| `require_approval_for_tests` | `true` | Require approval for test execution |
 
-Catatan: `workspace_only = false` saja tidak cukup untuk akses eksternal; `allow_external_filesystem`
-juga harus `true`. Bahkan saat keduanya `true`, akses eksternal tetap meminta approval.
+External paths require both `workspace_only = false` and `allow_external_filesystem = true`; policy still requires approval, and executor restrictions still apply.
 
 ### `[execution]`
 
-| Field | Tipe | Default | Catatan |
-| --- | --- | --- | --- |
-| `default_timeout` | integer (detik) | `120` | > 0 |
-| `max_output_bytes` | integer | `1048576` | minimum 1024; per stream |
-| `max_concurrent_processes` | integer | `4` | > 0; > 64 warning |
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `default_timeout` | `120` | Process timeout in seconds |
+| `max_output_bytes` | `1048576` | Capture limit per output stream (minimum 1024) |
+| `max_concurrent_processes` | `4` | Concurrent process limit |
 
 ### `[providers.<name>]`
 
-`<name>` adalah id yang dipakai `--provider` dan `general.default_provider`.
+`<name>` identifies the provider in `general.default_provider` and `--provider`.
 
-| Field | Tipe | Wajib | Catatan |
-| --- | --- | --- | --- |
-| `kind` | enum | ya | `anthropic`, `openai`, `google`, `ollama`, `openai_compatible`, `vllm` |
-| `enabled` | bool | tidak (default `true`) | provider disabled tidak dipakai |
-| `base_url` | string | tidak | harus `http://` atau `https://` |
-| `api_key_env` | string | tidak | nama env var; default sesuai `kind` |
-| `default_model` | string | tidak | model default provider ini |
+| Field | Meaning |
+| --- | --- |
+| `kind` | Required: `anthropic`, `openai`, `google`, `ollama`, `openai_compatible`, or `vllm` |
+| `enabled` | Defaults to `true`; disabled providers cannot be used |
+| `base_url` | Optional endpoint; a nonempty value must start with `http://` or `https://` |
+| `api_key_env` | Optional environment variable name; falls back to the provider kind's default, if any |
+| `default_model` | Optional provider-specific model ID |
+
+Local and compatible providers have no default credential variable. Store credentials in the environment, never in the TOML file or URL. `doctor` reports credential presence without printing values.
 
 ### `[storage]`
 
-| Field | Tipe | Default | Catatan |
-| --- | --- | --- | --- |
-| `backend` | `"sqlite"` \| `"memory"` | `"sqlite"` | build tanpa feature `sqlite` selalu memakai memory |
-| `path` | string | `"~/.local/share/ohmyhack/ohmyhack.db"` | `~` diekspansi; permission parent dibuat saat connect |
+The schema accepts `backend = "sqlite"` (default) or `"memory"`. The CLI currently selects its store at build time: SQLite with the `sqlite` feature, in-memory otherwise. `path` is the database path, with a leading `~` expanded. The default database location is `ohmyhack.db` under `OHMYHACK_DATA_DIR`, otherwise `$XDG_DATA_HOME/ohmyhack/`, otherwise `~/.local/share/ohmyhack/` (or `.ohmyhack/` without a home directory).
 
-## 4. Contoh: config minimal
+## Examples
 
-```toml
-[general]
-default_provider = "ollama"
-default_model = "qwen3-coder"
+See [provider examples](../examples/providers/README.md) for local and cloud endpoints, and [policy examples](../examples/policies/README.md) for read-only auditing and execution limits.
 
-[security]
-default_policy = "interactive"
+## Create, validate, and edit
 
-[providers.ollama]
-kind = "ollama"
-base_url = "http://127.0.0.1:11434"
-default_model = "qwen3-coder"
-```
-
-Provider lain memakai default yang aman. Tidak ada API key di file ini.
-
-## 5. Contoh: config untuk audit read-only
-
-```toml
-[general]
-default_provider = "anthropic"
-default_model = "claude-sonnet"
-max_iterations = 10
-
-[agent]
-max_tool_calls = 20
-max_execution_seconds = 300
-context_budget = 32000
-
-[security]
-default_policy = "read_only"
-workspace_only = true
-allow_network = false
-allow_external_filesystem = false
-
-[execution]
-default_timeout = 30
-max_output_bytes = 262144
-max_concurrent_processes = 2
-
-[providers.anthropic]
-kind = "anthropic"
-base_url = "https://api.anthropic.com"
-api_key_env = "ANTHROPIC_API_KEY"
-default_model = "claude-sonnet"
-```
-
-## 6. Template
-
-`ohmyhack init` menulis template lengkap dengan komentar. `ohmyhack config template` mencetaknya ke
-stdout tanpa menulis file. `ohmyhack init --dry-run` menunjukkan path dan isi template.
-
-Template default (diringkas) mencakup provider Anthropic, OpenAI, Google, dan Ollama, semuanya
-`enabled = true` dengan `base_url` resmi. Provider dengan kredensial yang belum diset tetap muncul di
-`doctor` dengan status "credential missing".
-
-## 7. Validasi
-
-`ohmyhack config validate` menjalankan aturan berikut:
-
-**Error** (membuat perintah menolak berjalan):
-
-- `default_provider` kosong, tidak punya entry, atau disabled,
-- `max_iterations`, `max_tool_calls`, `max_execution_seconds`, `default_timeout`,
-  `max_concurrent_processes` bernilai 0,
-- `context_budget < 1024`,
-- `max_output_bytes < 1024`,
-- `base_url` tidak diawali `http://`/`https://`,
-- `api_key_env` kosong,
-- tidak ada provider enabled,
-- `storage.path` kosong.
-
-**Warning**:
-
-- `default_model` kosong,
-- limit sangat tinggi,
-- `auto_approve`,
-- `workspace_only = false`,
-- `allow_network = true`,
-- `allow_external_filesystem = true`,
-- approval write/shell dimatikan,
-- storage path relatif (selain `~`),
-- provider cloud tanpa `base_url`.
-
-Exit code `4`/`3` tidak dipakai untuk warning; warning hanya dilaporkan. Error validasi membuat
-perintah mengembalikan exit code `1` (atau `3` untuk error config saat load/parse).
-
-## 8. Mengubah nilai
-
-```bash
-ohmyhack config set-policy read_only
-ohmyhack model set qwen3-coder
-```
-
-Helper ini menulis ulang file melalui `toml::Value`, sehingga **komentar hilang**. Untuk config yang
-banyak komentar, edit manual dan jalankan `config validate`.
-
-## 9. Keamanan file
-
-- `init` dan update helper menulis dengan `0600` di Unix.
-- Jangan menaruh token di `base_url` atau `api_key_env`.
-- `doctor` tidak pernah mencetak nilai environment; hanya "present"/"missing".
-- Jika config dibagikan, pastikan tidak ada path yang mengarah ke direktori kredensial pengguna.
+- `ohmyhack init` writes a commented template without secrets; `init --dry-run` shows the path and template without writing. `config template` prints the template alone.
+- `ohmyhack config validate` reports errors and warnings. Errors include an empty or disabled default provider, no enabled providers, zero limits, budgets below the minima above, malformed provider URL schemes, blank credential variable names, and an empty database path. Warnings include missing provider entries, unusually high limits, relaxed security settings, incomplete provider settings, and relative storage paths. Validation failures exit with code `1`.
+- `ohmyhack config set-policy read-only` and `ohmyhack model set qwen3-coder` update the TOML and discard comments. Edit manually and validate afterward if you want to keep comments.
+- The configuration writer applies `0600` on Unix. Before sharing a configuration, remove private endpoints and paths.

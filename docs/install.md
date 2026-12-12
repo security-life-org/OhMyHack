@@ -1,20 +1,18 @@
-# Instalasi dan pemeliharaan
+# Installation
 
-Gunakan Git, linker C, dan Rust stable melalui rustup. Manifest menyatakan Rust 1.88 sebagai minimum; gunakan stable terkini untuk dependency yang dikunci di `Cargo.lock`. Koneksi diperlukan untuk clone dan unduhan dependency pertama. API key tidak diperlukan untuk build.
+Install Git, a C linker, and current stable Rust. The first build needs access to Cargo dependencies, but does not need a model provider or API key.
 
 ```bash
 git clone https://github.com/security-life-org/OhMyHack
 cd OhMyHack
-rustup update stable
 cargo install --locked --path crates/ohmyhack-cli
 ohmyhack --version
-ohmyhack --help
 ```
 
-`cargo install` memasang binary `ohmyhack` di direktori bin Cargo, biasanya `~/.cargo/bin` pada Linux. Jika shell melaporkan `command not found`, coba `~/.cargo/bin/ohmyhack --version` dan periksa `PATH`. Jika linker `cc` tidak ditemukan, pasang toolchain C dari distribusi Anda.
+Add `--features sqlite` to persist agent sessions between processes. Without it, agent sessions use an in-memory store. Text history is a separate opt-in feature.
 
-**Build tanpa instalasi:** dari root checkout gunakan `cargo run --locked -p ohmyhack-cli -- doctor`. Untuk penyimpanan session SQLite, gunakan `cargo install --locked --features sqlite --path crates/ohmyhack-cli`. Ini terpisah dari `--history` pada completion teks.
+If the command is not found, make sure Cargo's binary directory (usually `~/.cargo/bin`) is on `PATH`. To try the CLI without installing it, run `cargo run --locked -p ohmyhack-cli -- doctor` from the checkout.
 
-**Update:** simpan perubahan lokal, pilih revisi upstream yang ingin digunakan, lalu jalankan kembali perintah instalasi dengan pilihan fitur yang sama dan `--force`. **Uninstall:** `cargo uninstall ohmyhack-cli`. Ini menghapus binary Cargo, bukan workspace, config, database, atau riwayat. Untuk menemukan config, gunakan `ohmyhack config path` sebelum uninstall.
+To update, check out the desired revision and repeat the installation with the same feature flags. To remove the binary, run `cargo uninstall ohmyhack-cli`. This leaves configuration, sessions, and workspace files untouched.
 
-Berikutnya: [review pertama dan pilihan mode](usage.md).
+Next: [Using OhMyHack](usage.md).

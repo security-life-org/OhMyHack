@@ -4,36 +4,16 @@
 
 ## Context
 
-MCP memungkinkan tool dari proses eksternal. Tanpa aturan, tool MCP dapat menimpa tool bawaan,
-membingungkan model, atau menyamarkan asal aksi. Server MCP juga tidak berada di bawah kontrol
-harness.
+External MCP servers advertise tools and return data outside the harness's direct control. Bare tool names would obscure their origin and could collide with local names.
 
 ## Decision
 
-- Setiap tool MCP diberi nama `mcp__<server>__<tool>`.
-- Nama yang tidak sesuai pola atau server tidak terdaftar ditolak.
-- Tool MCP memerlukan `PermissionKind::Mcp` dan tunduk pada policy yang sama.
-- Hasil MCP diperlakukan sebagai data tidak tepercaya.
-- Discovery gagal total bila satu server gagal (fail closed), bukan daftar parsial.
-- Server tidak di-spawn otomatis; harus dikonfigurasi eksplisit.
-- Transport (Phase 3) harus memakai program absolut, environment minimal, timeout, dan process
-  group kill.
+Use provider-visible names of the form `mcp__<server>__<tool>`, with sanitized components. The manager works with explicitly registered clients and rejects unknown servers or tools that are not advertised. Discovery fails explicitly if a registered server fails. An advertised tool is not automatically authorized: definitions carry `PermissionKind::Mcp`, and external output remains untrusted. The manager does not launch server processes.
 
 ## Consequences
 
-**Positif**
-
-- Asal tool terlihat di UI, log, dan audit.
-- Tidak ada tabrakan nama dengan builtin.
-- Policy tetap satu pintu.
-
-**Negatif**
-
-- Nama tool lebih panjang dan kurang nyaman bagi model.
-- Model perlu diberi tahu konvensi nama.
-- Kegagalan satu server dapat menonaktifkan seluruh discovery.
+Names identify the source more clearly but are longer. A failing server can block aggregate discovery rather than silently producing a partial catalog. Sanitization is not itself a uniqueness guarantee. See [MCP integration](../mcp-integration.md) for implementation status.
 
 ## Alternatives
 
-- Nama polos: rawan tabrakan dan menyamarkan asal.
-- Prefix otomatis tanpa validasi: masih bisa collision dan sulit diaudit.
+Bare names make provenance ambiguous. Silent partial discovery would conceal broken integrations.

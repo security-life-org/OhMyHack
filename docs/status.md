@@ -1,14 +1,15 @@
-# Status fitur: alpha
+# Feature status
 
-| Area | Yang tersedia | Batas saat digunakan |
+OhMyHack is alpha. Use `ohmyhack doctor` and `ohmyhack tools list` to inspect your build.
+
+| Area | Available | Limitations |
 | --- | --- | --- |
-| Review lokal | Pencarian path, preview lampiran, review dan export laporan lokal | Preview tidak membuat request; kebenaran temuan tetap perlu ditinjau manusia |
-| Completion | Adapter Anthropic Messages dan OpenAI-compatible, termasuk endpoint Gemini, Ollama, dan vLLM | Respons non-streaming; dukungan model bergantung pada server |
-| Agent | Iterasi model/tool, policy, session dan audit | Approval proses bukan isolasi OS; tool test menjalankan kode proyek |
-| Tool | 14 definisi dengan implementasi terdaftar | Registrasi tidak menjamin setiap tool tersedia pada setiap run. `mcp_call` memerlukan router yang disediakan host |
-| Engagement | Registry lokal, acceptance, approval, pencabutan dan verifikasi ledger | `engagement check` mengevaluasi keputusan saja. Record scope bukan sandbox atau izin jaringan global |
-| Chat | Antarmuka terminal interaktif | Integrasi approval dan ketersediaan slash command berbeda antar-entry point; gunakan CLI untuk review dan konfirmasi snapshot |
-| Pencarian simbol | Pencocokan berbasis pola | Tidak melakukan resolusi simbol lintas bahasa seperti compiler |
-| Penyimpanan | In-memory; SQLite melalui fitur build | Riwayat dan hasil tool dapat memuat data sensitif |
+| Local review | Path search, attachment preview, findings review and export | Findings require human verification. |
+| Text completion | Anthropic and OpenAI-compatible adapters, including compatible Gemini, Ollama, and vLLM endpoints | Non-streaming; model availability varies by provider. |
+| Agent and terminal UI | Model/tool loop and local policy decisions | Use a trusted workspace. Approval does not isolate child processes. Use the CLI for exact attachment previews. |
+| MCP | Stdio transport and tool router interface | The host must attach a router; a tool catalog entry does not mean a server is configured. |
+| Engagement records | Scope, acceptance, approvals, revocation, and ledger verification | `engagement check` does not contact a target or execute an action. |
+| Symbol search | Pattern matching | Not a compiler-backed index. |
+| Storage | In-memory sessions or optional SQLite | Sessions and text history may contain sensitive data. |
 
-Untuk memeriksa build sendiri: `ohmyhack --version`, `ohmyhack doctor`, dan `ohmyhack tools list`. Untuk verifikasi source, lihat [pengujian](testing.md). Streaming SSE, parser Tree-sitter, dan sandbox kernel tidak tersedia pada snapshot ini. [Roadmap](plan.md) membedakan pekerjaan berikutnya dari fitur yang sudah bisa dipakai.
+Kernel sandboxing, SSE streaming, and parser-backed symbol indexing are not available. See [the roadmap](plan.md) and [security notes](security.md).

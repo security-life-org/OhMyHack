@@ -1,27 +1,19 @@
 # Changelog
 
-Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) dan
-[Semantic Versioning](https://semver.org/). Proyek belum mencapai 1.0; API dapat berubah.
+Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
+[Semantic Versioning](https://semver.org/). The project is pre-1.0.
 
 ## [Unreleased]
 
 ### Changed
 
-- Renamed the project, CLI, TUI, and Rust crates to `ohmyhack`. Configuration and data defaults now use the new name. Existing files are not migrated automatically; see [configuration](docs/configuration.md#migrasi-dari-ohmycode).
+- Renamed the project, CLI, TUI, and Rust crates to `ohmyhack`. Configuration and data defaults now use the new name. Existing files are not migrated automatically; see [configuration](docs/configuration.md#migration-from-ohmycode).
 
 ### Added
 
-- Assessment workflow catalog: `planner`, `pentest`, `red-team`, `exploit-development`,
-  `code-review`, `findings-triage`, and `red-team-tabletop`, each with stages, evidence,
-  exit criteria, and authorization requirements.
-- `ohmyhack plan PROFILE [--objective TEXT] [--scope TEXT] [--prompt]` renders the offline plan
-  and can include the exact model-facing prompt without sending it.
-- `ohmyhack workflow list|show|run` previews (`--preview`) or sends (`--confirm`) a workflow
-  prompt after `security.allow_provider_requests` and an interactive `yes`. The workflow never
-  executes a tool or contacts a target; `exploit-development` is limited to authorized,
-  isolated-lab PoC planning and review.
-- TUI slash commands `/plan`, `/pentest`, `/redteam`, and `/exploit-dev` show the offline plan
-  without arguments, or request approval for the model-backed workflow with an objective.
+- Assessment planning catalog with stages, evidence requirements, exit criteria, and authorization requirements. Offline previews do not execute tools or contact targets.
+- Local review and export of defensive findings to Markdown or JSON.
+- Provider requests are opt-in, including requests to local endpoints. Live request confirmation shows the destination and captured payload before sending.
 
 - Authorized-engagement foundation: `ohmyhack engagement init|list|show|accept|approve|revoke|check|log`
   stores exact scope (`domain`, `ip`, `cidr`) under `.ohmyhack/`, binds acceptance to a canonical
@@ -53,7 +45,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) dan
 - Executor hardening + honesty: symlink-denied resolve for every file op, TOCTOU regression tests,
   `SandboxStatus` notes that no kernel sandbox is applied (needs `unsafe`, forbidden here).
 
-- 12-crate Rust workspace (edition 2024, resolver 3, `unsafe_code = "forbid"`).
+- 13-crate Rust workspace (edition 2024, resolver 3, `unsafe_code = "forbid"`).
 - Domain types: typed IDs, messages/content blocks, tool contracts, agent limits, audit events.
 - Configuration: TOML schema, loader, validation, template, secret-free writer with `0600`.
 - Policy engine: deterministic matrix, workspace containment, sensitive-path denial, approval gates.

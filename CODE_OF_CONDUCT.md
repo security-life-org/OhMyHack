@@ -1,11 +1,7 @@
 # Code of Conduct
 
-Pedoman ini berlaku untuk issue, pull request, review, dan komunikasi atas nama proyek. Kontributor boleh berbeda pendapat tentang kode, desain, dan risiko; sampaikan kritik terhadap perubahan dengan contoh yang dapat diperiksa, bukan serangan terhadap orangnya.
+This applies to issues, pull requests, reviews, and project communications. Critique the work rather than the person. Give contributors room to ask questions, explain decisions, and correct mistakes.
 
-- Hormati perbedaan pengalaman dan latar belakang. Beri kesempatan penulis menjelaskan atau memperbaiki kontribusinya.
-- Jangan melecehkan, mengancam, melakukan diskriminasi, membalas pelapor, atau membagikan informasi pribadi tanpa izin.
-- Gunakan fixture dan data yang memang boleh dibagikan. Jangan mengunggah kredensial, identitas korban, atau data pelanggan dalam diskusi publik.
+Harassment, threats, discrimination, retaliation, and disclosure of private information without consent are not acceptable. Use shareable fixtures and never post secrets or customer data.
 
-**Melaporkan pelanggaran:** hubungi maintainer secara privat di `sudo3rs@security-life.org` dengan subjek `[OhMyHack conduct]`. Sertakan tautan atau waktu kejadian, perilaku yang dilaporkan, dan cara aman untuk menghubungi Anda. Untuk kerentanan produk, gunakan [prosedur keamanan](SECURITY.md).
-
-Maintainer meninjau konteks, membatasi pembagian identitas pelapor pada pihak yang perlu mengetahui, dan dapat meminta koreksi, menghapus konten, memperingatkan, atau membatasi partisipasi sesuai dampak dan pengulangan. Jika keputusan perlu ditinjau kembali, kirim konteks tambahan lewat kanal privat yang sama.
+Report concerns privately to `sudo3rs@security-life.org` with the subject `[OhMyHack conduct]`. Provide relevant links or dates and a safe way to reach you. Maintainers will share the report only as needed and may request corrections, remove content, issue warnings, or restrict participation. Send additional context privately if you would like a decision reviewed. For product vulnerabilities, follow the [security policy](SECURITY.md).

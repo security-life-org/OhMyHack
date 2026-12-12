@@ -1,20 +1,18 @@
 # Unified harness roadmap
 
-Ambil pola UX, bukan menjalankan harness lain sebagai subprocess. Asumsi: OMP berarti Oh My Pi. Inspirasi tidak berarti kompatibilitas konfigurasi atau akun.
+These tools are design references, not bundled integrations.
 
-| Inspirasi | Yang diadopsi di ohmyhack | Status |
+| Reference | Design idea | ohmyhack status |
 | --- | --- | --- |
-| OMP / Pi | Runtime modular dan extension deklaratif yang dipilih operator | Planned |
-| Codex | Review diff dan approval eksplisit sebelum tindakan | Konfirmasi snapshot prompt tersedia di CLI; diff belum |
-| [OpenCode](https://opencode.ai/docs/cli) | Picker provider/model dan CLI noninteraktif dengan JSON | Picker lokal dan `run --live` tersedia |
-| Claude Code | Instruksi proyek, skill, dan kelanjutan sesi | Planned untuk chat live |
-| Aider | Peta repo ringkas dan diff yang mudah ditinjau | Pencarian path lokal tersedia; peta simbol dan diff belum |
+| AMP / Pi | Extensible command and tool interfaces | Planned |
+| Codex | Review changes and approve actions before execution | Approval prompts available; richer diff review planned |
+| [OpenCode](https://opencode.ai/docs/cli) | Local provider selection and terminal workflows | Local providers and `run --live` available |
+| Claude Code | Project context and session navigation | Live chat available; navigation can improve |
+| Aider | Repository maps and readable diffs | Local path search, heuristic symbol lookup, and a Git diff tool available; parser-backed maps planned |
 
-## Urutan implementasi
+## Priorities
 
-1. **Context dan approval:** pemilihan file lokal → preview prompt dan provider/model → persetujuan snapshot. CLI `--confirm` membaca file sekali dan menampilkan endpoint yang dipakai adapter. Test terminal memverifikasi penolakan, EOF, dan persetujuan atas snapshot yang tidak berubah. TUI menyusul.
-2. **Review dan pelaporan:** temuan dengan `file:baris`, bukti, keyakinan, dan remediasi; operator meninjau sebelum ekspor Markdown/JSON. File dan respons provider diperlakukan sebagai data, bukan izin.
-3. **Sesi dan navigasi:** streaming, resume opt-in, pencarian simbol lokal, dan batas konteks yang terlihat. Jangan otomatis membawa riwayat ke provider lain.
-4. **Ekstensi:** mulai dari skill dan template deklaratif, tanpa subprocess otomatis. Pisahkan izin provider, file, dan eksekusi. Utamakan review defensif dan remediasi yang diawasi operator.
-
-Exit criteria beta: fixture end-to-end membuktikan penolakan tidak membuka koneksi, payload yang disetujui tidak dibaca ulang, dan laporan hanya memuat temuan yang dipilih operator.
+1. **Preview and approval.** Show the destination and the exact content selected for transmission. Confirmation sends the captured snapshot; a denial sends nothing.
+2. **Defensive findings.** Support evidence references such as `file:line` and operator review before export. Local findings review and export are available; they do not independently verify evidence.
+3. **Session and navigation.** Improve local history and navigation without automatically sending history to a different provider.
+4. **Extensions.** Start with reviewed tool definitions and configuration templates. Keep permissions explicit.
