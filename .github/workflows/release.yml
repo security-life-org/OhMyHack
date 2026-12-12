@@ -59,7 +59,7 @@ jobs:
           Copy-Item README.md, LICENSE, NOTICE dist/
           Compress-Archive -Path dist/* -DestinationPath "${{ matrix.artifact }}.zip"
       - name: Upload artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.artifact }}
           path: |
