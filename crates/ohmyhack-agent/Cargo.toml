@@ -1,0 +1,39 @@
+[package]
+name = "ohmyhack-agent"
+description = "Agent runtime state machine and orchestration for ohmyhack"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[lib]
+name = "ohmyhack_agent"
+path = "src/lib.rs"
+
+[dependencies]
+ohmyhack-context.workspace = true
+ohmyhack-core.workspace = true
+ohmyhack-engagement.workspace = true
+ohmyhack-executor.workspace = true
+ohmyhack-policy.workspace = true
+ohmyhack-provider.workspace = true
+ohmyhack-session.workspace = true
+ohmyhack-tools.workspace = true
+ohmyhack-workspace.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+time.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+tokio = { workspace = true, features = ["macros", "rt"] }
+
+[lints]
+workspace = true

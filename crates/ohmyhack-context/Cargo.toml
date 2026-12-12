@@ -1,0 +1,25 @@
+[package]
+name = "ohmyhack-context"
+description = "Context assembly, budgeting, and compaction for ohmyhack"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[lib]
+name = "ohmyhack_context"
+path = "src/lib.rs"
+
+[dependencies]
+ohmyhack-core.workspace = true
+serde.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true
